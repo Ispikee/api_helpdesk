@@ -1,0 +1,112 @@
+### =====================================================================
+### Simulado 5 - Help Desk
+### Abra no VS Code com a extensão "REST Client" e clique em "Send Request".
+### =====================================================================
+
+@baseUrl = http://localhost:8080
+@auth = Basic avaliador senai123
+
+### 1. Status (público) -> 200
+GET {{baseUrl}}/status
+
+### 2. Sem credenciais -> 401
+GET {{baseUrl}}/chamados
+
+### 3. Cadastrar técnico -> 201
+POST {{baseUrl}}/tecnicos
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "nome": "Rafael Torres",
+  "email": "rafael.torres@empresa.com",
+  "area": "REDES",
+  "ativo": true
+}
+
+### 4. Cadastrar técnico de outra área -> 201
+POST {{baseUrl}}/tecnicos
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "nome": "Paula Reis",
+  "email": "paula.reis@empresa.com",
+  "area": "SOFTWARE",
+  "ativo": true
+}
+
+### 5. Listar técnicos (filtro opcional ?area=REDES) -> 200
+GET {{baseUrl}}/tecnicos?area=REDES
+Authorization: {{auth}}
+
+### 6. Buscar técnico -> 200 (999 -> 404)
+GET {{baseUrl}}/tecnicos/1
+Authorization: {{auth}}
+
+### 7. Abrir chamado -> 201 (status ABERTO, tecnico null)
+POST {{baseUrl}}/chamados
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "titulo": "Sem acesso à internet",
+  "descricao": "Os computadores do setor financeiro estão sem internet desde as 9h.",
+  "solicitante": "Juliana Costa",
+  "emailSolicitante": "juliana.costa@empresa.com",
+  "area": "REDES",
+  "prioridade": "ALTA"
+}
+
+### 8. Listar chamados (filtros: status, prioridade, tecnicoId) -> 200
+GET {{baseUrl}}/chamados?status=ABERTO
+Authorization: {{auth}}
+
+### 9. Atualizar chamado (só ABERTO) -> 200
+PUT {{baseUrl}}/chamados/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "titulo": "Sem acesso à internet - financeiro",
+  "descricao": "Os computadores do setor financeiro estão sem internet desde as 9h.",
+  "solicitante": "Juliana Costa",
+  "emailSolicitante": "juliana.costa@empresa.com",
+  "area": "REDES",
+  "prioridade": "CRITICA"
+}
+
+### 10. Atribuir técnico de área diferente -> 422
+PATCH {{baseUrl}}/chamados/1/atribuicao
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "tecnicoId": 2
+}
+
+### 11. Atribuir técnico -> 200 (EM_ATENDIMENTO)
+PATCH {{baseUrl}}/chamados/1/atribuicao
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "tecnicoId": 1
+}
+
+### 12. Cancelar chamado em atendimento -> 409
+PATCH {{baseUrl}}/chamados/1/cancelamento
+Authorization: {{auth}}
+
+### 13. Resolver -> 200 (RESOLVIDO)
+PATCH {{baseUrl}}/chamados/1/resolucao
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "solucao": "Switch do 2º andar reiniciado e cabo de uplink substituído."
+}
+
+### 14. Buscar chamado -> 200
+GET {{baseUrl}}/chamados/1
+Authorization: {{auth}}
